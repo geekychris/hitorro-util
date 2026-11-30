@@ -438,7 +438,14 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-core</artifactId>
-            <version>4.0.0</version>
+            <!-- HITORRO-2: hitorro-core 4.1.0 adds Propaccess.Strategy.NEW (the new path engine).
+                 It is intentionally NOT published to hitorro-maven as part of this ticket, so a
+                 standalone `mvn verify`/`mvn install` run on this repo alone WILL fail to resolve
+                 hitorro-core:jar:4.1.0; that is expected, not a build break. Build this repo as
+                 part of the multi-repo reactor / isolated -Dmaven.repo.local described in
+                 hitorro-core/docs/path-engine-report.md ("Build requirements"), which builds
+                 hitorro-core from source first. -->
+            <version>4.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.hitorro</groupId>
