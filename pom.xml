@@ -438,7 +438,9 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-core</artifactId>
-            <version>4.0.0</version>
+            <!-- HITORRO-2: hitorro-core 4.1.0 adds Propaccess.Strategy.NEW (the new path engine);
+                 built only inside this ticket's isolated reactor/local repo, not published. -->
+            <version>4.1.0</version>
         </dependency>
         <dependency>
             <groupId>com.hitorro</groupId>
