@@ -1,0 +1,9 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Thu Dec 03 21:44:48 UTC 2026
+netty-tcnative-boringssl-static-2.0.85.Final-linux-aarch_64.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final-linux-x86_64.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final-osx-aarch_64.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final-osx-x86_64.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final-windows-x86_64.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final.jar>maven\ central=
+netty-tcnative-boringssl-static-2.0.85.Final.pom>maven\ central=
