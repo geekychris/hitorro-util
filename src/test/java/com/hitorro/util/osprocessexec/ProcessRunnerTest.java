@@ -66,8 +66,21 @@ class ProcessRunnerTest {
     @DisplayName("timeout kills long-running process and reports timedOut=true")
     void timeoutKills() {
         long start = System.currentTimeMillis();
+        ProcessRunner.ProcessResult r = ProcessRunner.of("sh", "-c", "exec sleep 10")
+                .timeout(Duration.ofMillis(200))
+                .run();
+        long elapsed = System.currentTimeMillis() - start;
+        assertThat(r.timedOut()).isTrue();
+        assertThat(elapsed).isLessThan(2_000);
+    }
+
+    @Test
+    @DisplayName("killTree kills a grandchild process on timeout")
+    void timeoutKillTreeKillsGrandchild() {
+        long start = System.currentTimeMillis();
         ProcessRunner.ProcessResult r = ProcessRunner.of("sh", "-c", "sleep 10")
                 .timeout(Duration.ofMillis(200))
+                .killTree(true)
                 .run();
         long elapsed = System.currentTimeMillis() - start;
         assertThat(r.timedOut()).isTrue();
