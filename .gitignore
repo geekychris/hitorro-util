@@ -44,3 +44,6 @@ nbdist/
 *.bak
 *.swp
 *~
+
+# CI local Maven cache
+.mvn-repo/
