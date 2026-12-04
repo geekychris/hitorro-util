@@ -34,27 +34,59 @@ import java.io.IOException;
 /**
  * SSH server listener for the command and control framework.
  * Provides SSH access to the command execution infrastructure.
+ * <p>
+ * Off by default. To opt in set {@code ssh.enabled=true} plus a non-empty
+ * {@code ssh.auth.username}/{@code ssh.auth.password} (admin/admin is refused).
+ * Binds to 127.0.0.1 unless {@code ssh.bind} is set; port is {@code ssh.port} (2222).
  */
 public class SshListener implements Runnable {
     // Configuration properties
     public static IntegerProperty PortNumber = new IntegerProperty("ssh.port",
             "port that the SSH service runs on", 2222);
     public static BooleanProperty Enabled = new BooleanProperty("ssh.enabled",
-            "enable SSH server", true);
+            "enable SSH server (off by default; requires ssh.auth.password when enabled)", false);
     public static StringProperty Username = new StringProperty("ssh.auth.username",
             "SSH authentication username", "admin");
+    public static StringProperty BindAddress = new StringProperty("ssh.bind",
+            "address the SSH service binds to (loopback unless configured)", "127.0.0.1");
     public static StringProperty Password = new StringProperty("ssh.auth.password",
-            "SSH authentication password", "admin");
+            "SSH authentication password (no default; must be set when ssh.enabled=true)", "");
 
     private SshServer sshServer;
     private final SshKeyManager keyManager;
     private final int port;
     private final boolean enabled;
+    private final String bindAddress;
 
+    /**
+     * @throws IllegalStateException if SSH is enabled without usable credentials
+     */
     public SshListener() {
         this.port = PortNumber.apply();
         this.enabled = Enabled.apply();
-        this.keyManager = new SshKeyManager();
+        this.bindAddress = BindAddress.apply();
+        if (enabled) {
+            validateCredentials(Username.apply(), Password.apply());
+            this.keyManager = new SshKeyManager();
+        } else {
+            this.keyManager = null;
+        }
+    }
+
+    /**
+     * Refuses empty credentials and the well-known admin/admin pair.
+     *
+     * @throws IllegalStateException with a message describing what to configure
+     */
+    static void validateCredentials(String username, String password) {
+        if (username == null || username.isEmpty() || password == null || password.isEmpty()) {
+            throw new IllegalStateException("ssh.enabled is true but ssh.auth.username/ssh.auth.password "
+                    + "are not configured; set a non-empty username and password or disable SSH");
+        }
+        if ("admin".equals(username) && "admin".equals(password)) {
+            throw new IllegalStateException("ssh.enabled is true but the default admin/admin credentials "
+                    + "are refused; configure a different ssh.auth.password");
+        }
     }
 
     /**
@@ -62,6 +94,7 @@ public class SshListener implements Runnable {
      */
     private void initializeSshServer() throws IOException {
         sshServer = SshServer.setUpDefaultServer();
+        sshServer.setHost(bindAddress);
         sshServer.setPort(port);
 
         // Set up host key provider
@@ -76,8 +109,8 @@ public class SshListener implements Runnable {
             return new SshCommandSession(remoteAddress);
         });
 
-        Log.util.info("SSH server configured on port %s with host key at %s",
-                port, keyManager.getKeyPath());
+        Log.util.info("SSH server configured on %s:%s with host key at %s",
+                bindAddress, port, keyManager.getKeyPath());
     }
 
     /**
