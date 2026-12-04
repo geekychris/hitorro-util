@@ -9,7 +9,7 @@ class SshListenerTest {
     @Test
     void sshServerIsDisabledByDefault() {
         // Fresh checkout, no ssh.* configuration: no SSH command server may be started.
-        assertFalse(new SshListener().isEnabled(),
+        assertFalse(SshListener.Enabled.apply(),
                 "ssh.enabled must default to false (command server exposed on 2222 with admin/admin)");
     }
 }
