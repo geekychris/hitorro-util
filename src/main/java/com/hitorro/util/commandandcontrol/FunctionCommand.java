@@ -89,7 +89,9 @@ public class FunctionCommand extends Command {
             result = method.invoke(o, argsArray);
             if (writeResponse) {
                 response.setResponseShape(responseShape);
-                if (result instanceof Iterator) {
+                if (result == null) {
+                    // nothing to write
+                } else if (result instanceof Iterator) {
                     processIterator(response, (Iterator) result);
                 } else if (result instanceof List) {
                     processList(response, (List) result);
@@ -119,10 +121,23 @@ public class FunctionCommand extends Command {
     }
 
     private void writeJsonError(final Response response, final JsonNode jsonNode) throws IOException {
-        JsonNode json = jsonNode;
+        if (response == null || response.getHttpResponse() == null) {
+            // not an HTTP request (a startup script, the terminal, a Spring Boot app's command runner):
+            // report the failure through the log and the response instead of failing with an NPE (HITORRO-108)
+            String command = commandDef != null ? commandDef.command() : String.valueOf(method);
+            JsonNode message = jsonNode != null ? jsonNode.get("message") : null;
+            String error = "Command " + command + " failed: " + (message != null ? message.asString() : String.valueOf(jsonNode));
+            if (response != null) {
+                response.addInfo(InfoLevel.Error, error);
+                Log.commands.debug("%s %s", error, jsonNode);
+            } else {
+                Log.commands.error("%s %s", error, jsonNode);
+            }
+            return;
+        }
         response.getHttpResponse().setContentType("application/json");
         JsonSink sink = new JsonSink(response.getHttpResponse().getOutputStream());
-        sink.add(json);
+        sink.add(jsonNode);
         sink.close();
     }
 
