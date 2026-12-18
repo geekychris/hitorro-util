@@ -282,7 +282,9 @@ public class CommandRegistry {
             response.end();
             return false;
         } catch (Exception e) {
-            e.printStackTrace();  //To change body of catch statement use File | Settings | File Templates.
+            // through the log, not printStackTrace: a startup script's failure must show up as an ERROR line
+            // that log capture and the no-ERROR startup checks see (HITORRO-108)
+            Log.commands.error("Exception executing %s: %s %e", command.getCommand(), e, e);
         }
         // dont catch all exceptions let it fail!
         return true;

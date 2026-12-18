@@ -37,6 +37,7 @@ import com.hitorro.util.json.keys.StringProperty;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.UnsupportedEncodingException;
+import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -111,8 +112,21 @@ public class BasicCommands {
     @CommandDef(command = "env.uptime", description = "Get how long this process has been running", resultMapper = KeyValuePairMapping.class)
     public static List<GenericKeyValue> uptime() {
         List<GenericKeyValue> list = new ArrayList();
-        list.add(new GenericKeyValue("Start", Fmt.formatDateTime(BaseCommandLine.getCommandLine().processStartTime)));
-        list.add(new GenericKeyValue("Delta", Fmt.formatDateTimeDelta(System.currentTimeMillis(), BaseCommandLine.getCommandLine().processStartTime)));
+        long start = processStartTime();
+        list.add(new GenericKeyValue("Start", Fmt.formatDateTime(start)));
+        list.add(new GenericKeyValue("Delta", Fmt.formatDateTimeDelta(System.currentTimeMillis(), start)));
         return list;
+    }
+
+    /**
+     * When this process started: the command line's start time, or the JVM's when there is no command-line
+     * object (a Spring Boot app, an embedded service) (HITORRO-108).
+     */
+    static long processStartTime() {
+        BaseCommandLine commandLine = BaseCommandLine.getCommandLine();
+        if (commandLine != null) {
+            return commandLine.processStartTime;
+        }
+        return ManagementFactory.getRuntimeMXBean().getStartTime();
     }
 }

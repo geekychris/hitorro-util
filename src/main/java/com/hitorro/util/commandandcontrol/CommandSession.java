@@ -120,8 +120,12 @@ public class CommandSession implements Runnable {
                 return true;
             }
             CommandSession cs = new CommandSession();
+            File logDir = com.hitorro.util.core.Env.getLogDir();
+            // HT_HOME/logs need not exist yet (a fresh HT_HOME for a Spring Boot app): the startup script then
+            // failed with FileNotFoundException before running anything (HITORRO-108)
+            logDir.mkdirs();
             cs.m_os = FileUtil.getBufferedFileOutputStream(
-                    FileUtil.getUniqueFileName(com.hitorro.util.core.Env.getLogDir(), "startupscriptlog"));
+                    FileUtil.getUniqueFileName(logDir, "startupscriptlog"));
             dc.execute(action, jvs, logResponse, cs, RestOperations.Get);
             logResponse.end();
         } catch (ParseException exc) {
@@ -465,6 +469,9 @@ public class CommandSession implements Runnable {
             Response resp, String rawArgs) throws PropaccessError {
         Command debugCommand = CommandRegistry.getRegistry().get(command);
         if (debugCommand == null) {
+            // say so before the command list: a script with a misspelt command (basicservice.scr's env.time)
+            // otherwise just printed the whole list on every startup (HITORRO-108)
+            resp.addInfo(InfoLevel.Warn, Fmt.S("Unknown command: %s", command));
             CommandRegistry.listCommands(resp, this);
             return;
         }
